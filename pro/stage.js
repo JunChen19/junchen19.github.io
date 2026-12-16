@@ -25,7 +25,7 @@
     return new Promise((ok,fail)=>{
       const pic=new Image();
       pic.onload=()=>{art[key]=pic;ok()}; pic.onerror=fail;
-      pic.src='assets/'+key+'.webp';
+      pic.src=$('preload-'+key)?.href||'assets/'+key+'.webp';
     });
   }
   function resize(){
