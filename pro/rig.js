@@ -4,8 +4,8 @@
   'use strict';
   const W=1586, H=992, {sin,cos,PI,abs}=Math;
   const faces=[
-    [147,294,332,305,202,580,256,.44,
-     'M155 519 Q165 482 194 455 C177 445 205 391 220 391 L224 393 Q223 358 244 338 L236 340 251 327 244 328 266 316 262 312 287 309 273 302 303 305 298 299 322 309 Q340 301 364 313 L356 305 379 317 377 312 405 326 Q445 337 459 381 L454 379 467 412 461 405 472 438 464 431 471 454 464 450 467 465 462 461 Q458 480 415 510 C407 541 374 570 356 557 Q316 585 259 585 Q228 594 197 581 Q166 570 155 519Z'],
+    [147,294,332,305,202,580,260,.534,
+     'M173 513 C178 492 187 472 195 455 C179 446 205 391 220 391 L224 393 Q223 358 244 338 L236 340 251 327 244 328 266 316 262 312 287 309 273 302 303 305 298 299 322 309 Q340 301 364 313 L356 305 379 317 377 312 405 326 Q445 337 459 381 L454 379 467 412 461 405 472 438 464 431 471 454 464 450 467 465 462 461 Q458 480 415 510 C407 541 374 570 356 557 Q316 585 259 585 Q228 594 198 580 C175 568 168 540 173 513Z'],
     [590,270,220,286,697,547,192,0,
      'M620 439 L615 414 604 422 609 401 598 412 605 392 595 397 608 379 596 385 610 360 594 367 616 348 606 344 627 337 609 331 636 327 621 317 646 321 636 310 666 314 647 302 676 312 668 292 683 306 678 281 692 299 690 278 700 301 711 274 714 296 723 282 720 300 736 284 729 308 749 292 742 311 769 300 746 323 778 314 761 327 787 327 764 335 Q786 349 791 376 L798 369 789 393 797 388 779 434 C801 411 808 479 779 484 L771 483 Q754 534 720 545 C710 550 683 550 672 542 Q645 528 630 486 C606 505 589 426 620 439Z'],
     [791,306,255,262,956,551,222,-.39,
@@ -20,16 +20,16 @@
   // The underlap fills the shoulders when the adjoining dancer leans away.
   const fronts=[
     [0,478,443,423,
-     'M0 481 C69 483 91 530 173 487 L218 519 299 544 287 591 Q297 603 333 620 L393 649 390 691 340 892 0 893Z',
+     'M0 481 C69 483 91 530 173 487 L181 487 218 469 320 548 291 592 Q297 603 333 620 L393 649 390 691 340 892 0 893Z',
      'M-220 474 Q-45 467 51 501 L175 517 294 599 Q388 616 467 702 L467 968 H-220Z','#100d0e'],
     [334,500,500,407,
      'M347 893 L371 789 Q390 725 397 650 Q398 625 419 604 L435 570 Q432 541 460 539 L622 536 639 526 650 506 742 509 754 557 763 574 819 605 Q795 628 815 711 L821 760 823 901 438 894Z',
      'M347 890 Q401 666 495 550 L666 542 751 582 Q874 608 889 735 L888 1101 296 1100Z','#bb9476'],
     [775,478,556,461,
-     'M833 903 Q830 822 817 751 L817 710 C805 640 805 619 825 605 Q860 578 919 561 L933 531 1013 486 1048 513 Q1080 514 1117 542 L1299 553 1320 597 1278 637 1296 688 1303 834 1308 930Z',
+     'M833 903 Q830 822 817 751 L817 710 C805 640 805 619 825 605 Q860 578 919 561 L933 531 1013 486 1048 513 Q1080 514 1117 542 L1299 553 1315 595 Q1261 618 1268 667 L1287 690 1302 834 1308 930Z',
      'M829 980 Q815 813 808 645 Q804 612 847 602 L933 559 1047 529 1247 559 Q1353 544 1407 652 L1440 994Z','#100d0e'],
     [1258,386,328,606,
-     'M1290 501 L1429 409 1461 410 1476 477 Q1507 479 1523 501 Q1566 476 1586 477 V992 H1347 L1335 935 1314 869 1305 830 1316 748 1293 675 Q1269 668 1275 644 Q1280 626 1323 600Z',
+     'M1287 490 L1419 388 1459 404 Q1466 449 1476 477 Q1507 479 1523 501 Q1566 476 1586 477 V992 H1347 L1335 935 1314 869 1305 830 1316 748 1293 675 Q1269 668 1275 644 Q1280 626 1323 600Z',
      'M1302 502 L1465 474 Q1526 462 1725 461 V1040 H1382 L1344 930 1316 744Z','#0e0b0d']
   ];
   const arms=[
@@ -37,7 +37,16 @@
     [623,582,162,326,'M691 890 Q645 806 682 759 L675 718 637 699 Q627 690 644 687 L657 686 660 662 674 658 687 663 663 606 Q657 587 673 591 L711 653 736 598 Q742 581 751 589 L748 612 736 681 Q741 725 731 740 L738 774 Q750 769 753 811 L782 902 Q721 901 691 890Z'],
     [778,789,300,157,'M785 902 Q792 819 903 841 Q909 817 930 821 Q944 786 972 805 Q985 804 993 816 L1058 812 Q1072 813 1070 835 L1063 931 Q1060 941 1041 936 C986 945 904 945 891 910 L785 902Z']
   ];
-  function sprite(source,[x,y,w,h,outline,back,color]) {
+  function sprite(source,[x,y,w,h,outline,back,color],face) {
+    // In the portrait, ink the head, neck and suit from one exposure and
+    // one silhouette. Only the tabletop puppets need a separate jaw edge.
+    const mask=new Path2D(outline);
+    if(face){
+      mask.addPath(new Path2D(face[8]));
+      const left=Math.min(x,face[0]),top=Math.min(y,face[1]);
+      w+=x-left;h+=y-top;
+      x=left;y=top;
+    }
     const cell=document.createElement('canvas'), g=cell.getContext('2d');
     const pad=back?240:0;
     cell.width=w+2*pad; cell.height=h+pad;
@@ -47,7 +56,7 @@
       gr.addColorStop(0,color);gr.addColorStop(.64,color);gr.addColorStop(1,color==='#bb9476'?'#906d59':'#080709');
       g.fillStyle=gr;g.fill(new Path2D(back));
     }
-    g.save();g.clip(new Path2D(outline));g.drawImage(source,0,0,W,H);g.restore();
+    g.save();g.clip(mask);g.drawImage(source,0,0,W,H);g.restore();
     // Extend suit fabric into regions revealed when leaning and bobbing.
     if(color==='#bb9476'){
       g.save();g.clip(new Path2D(back));
@@ -61,7 +70,7 @@
       g.restore();
     }
     if(x===0&&back)g.drawImage(source,0,482,8,409,-142,482,143,410);
-    if(x===1258)g.drawImage(source,1575,481,10,511,1584,481,142,511);
+    if(back && x+w===W)g.drawImage(source,1575,481,10,511,1584,481,142,511);
     return c=>c.drawImage(cell,x-pad,y);
   }
   function pivot(c,x,y,angle,dx=0,dy=0,s=1){
@@ -108,11 +117,11 @@
   const table=new Path2D('M0 889 Q241 889 432 896 L432 811 Q480 795 538 811 L537 897 1153 913 1151 844 Q1209 824 1270 844 L1267 915 1586 944 V992 H0Z');
   function create(art) {
     const heads=faces.map(([x,y,w,h,,,,,p])=>sprite(art.crew,[x,y,w,h,p]));
-    const coats=fronts.map(data=>sprite(art.clean,data)).concat(backs.map(data=>sprite(art.back,data)));
+    const portraits=[...fronts,...backs].map((data,i)=>
+      sprite(i<fronts.length?art.clean:art.back,data,faces[i]));
     const hands=arms.map(data=>sprite(art.crew,data));
     const stillLife=sprite(art.lounge,[0,794,W,198,table]);
     const kit=[];
-    // Cushion beneath each portrait so the jaw can move independently of the collar.
     function draw(c,i,b,t,amplitudes,boost,exit,flight) {
       const a=amplitudes[i], m=move(i,b,t,a,amplitudes,boost);
       const [, , , ,hx,hy]=faces[i], [cx,cy]=chairs[i];
@@ -121,11 +130,14 @@
       pivot(c,cx,cy,exit*side*.32,exit*side*W*.84,exit*90);
       if(flight>0) pivot(c,hx,hy,flight*side*.38,0,flight*280-143*sin(flight*PI),1-.99*flight);
       pivot(c,cx,cy,m.lean,m.dx,m.dy);
+      // Carry the secondary nod through the upper chest. It shares the
+      // shoulder transform, even during a boost, an exit or a duet.
+      pivot(c,hx,hy+48,m.nod*.54,0,m.pop);
       // One shoulder travels slightly ahead of the other.
       c.translate(cx,cy);c.transform(1,m.roll,.2*m.roll,1,0,0);c.translate(-cx,-cy);
       const transform=c.getTransform();
       kit[i]={transform,dx:m.dx,dy:m.dy};
-      coats[i](c);
+      portraits[i](c);
       const v=sin(b*PI), h=cos(b*PI*2);
       if(i<2) {
         c.save();
@@ -138,9 +150,6 @@
         hands[i](c); c.restore();
       }
       if(i===2 && exit+flight>0) hands[2](c);
-      c.save();
-      pivot(c,hx,hy,m.nod,0,m.pop,1+.055*a);
-      heads[i](c);c.restore();
       c.restore();
     }
     function phone(c,a,b) {
@@ -150,12 +159,16 @@
       kit[2].phone=c.getTransform();hands[2](c);
       c.restore();
     }
+    const chinOffsets=[[3,-7],[0,-1],[-8,-1],[57,-1],[0,-1],[-6,-1]];
     function head(c,i,x,y,w,r){
       const [,,,,hx,hy,width,tilt]=faces[i];
+      // The first portrait leans further than the others. Centre the
+      // turn on the underside of his chin so it stays inside the collar.
+      const [offsetX,offsetY]=chinOffsets[i];
       c.save();c.translate(x,y+3);
-      c.rotate(r-tilt*.92);
+      c.rotate(r-(i===0 ? tilt : tilt*.92));
       c.scale(w/width,w/width);
-      c.translate(-hx-[32,0,-8,57,0,-6][i],-hy+1);
+      c.translate(-hx-offsetX,-hy-offsetY);
       heads[i](c);c.restore();
     }
     return {draw,head,phone,kit,centers,labels,desk:stillLife};

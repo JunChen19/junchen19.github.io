@@ -1,5 +1,5 @@
 // Keep the cache limited to this page. Adjacent GitHub Pages projects share this origin.
-const prefix='proteam-v', key=prefix+'2';
+const prefix='proteam-v', key=prefix+'3';
 const files=['./','./index.html','./style.css','./icon.svg','./stage.js','./rig.js','./music.js','./minis.js',
   './assets/crew.webp','./assets/pizza.webp','./assets/clean.webp','./assets/back.webp','./assets/club.webp','./assets/lounge.webp'];
 const pages=new Set(files.map(s=>new URL(s,self.registration.scope).href));
