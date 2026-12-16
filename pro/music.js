@@ -3,7 +3,8 @@
   'use strict';
   let context, band, master, echo, left, right, timer, step;
   let started = false, paused = false, offset = 0, epoch = 0;
-  const mix = { count: 0, muted: false, club: false, turbo: false };
+  const mix = { count: 0, muted: false, club: false, turbo: false, winter: false };
+  let winterStart = null;
   const bps = () => mix.turbo ? 4 : 2;
   const beat = () => !started || paused ? offset : offset + (performance.now() - epoch) * bps() / 1000;
   const audible = () => !mix.muted && !paused && mix.count > 0;
@@ -26,6 +27,19 @@
     [[0, 69, 3], [6, 72, 2], [10, 76, 2], [14, 79, 2]],
     [[2, 77, 2], [6, 76, 2], [9, 74, 1], [10, 71, 2], [14, 68, 1]]
   ];
+
+  // Jingle Bells, chorus in C. Eighth-note grid, with a chord every two beats.
+  const refrain = [76, 76, 76, 0, 76, 76, 76, 0];
+  const answer = [76, 79, 72, 74, 76, 0, 0, 0];
+  const bridge = [77, 77, 77, 77, 77, 76, 76, 76];
+  const carol = [
+    refrain, answer, bridge, [76, 74, 74, 76, 74, 0, 79, 0],
+    refrain, answer, bridge, [79, 79, 77, 74, 72, 0, 0, 0]
+  ];
+  const C6 = [36, 7, 52, 55, 57, 62], Am7 = changes[1], Dm9 = changes[2];
+  const F6 = [29, 7, 53, 57, 60, 62], G7 = [31, 7, 53, 55, 59, 62];
+  const sleighChanges = [C6, C6, C6, Am7, F6, C6, Dm9, G7, C6, C6, C6, Am7, F6, C6, G7, C6];
+  const thirdBelow = { 72: 69, 74: 71, 76: 72, 77: 74, 79: 76 };
 
   // Bake short, reusable samples on demand. No running synth graph per voice.
   const sounds = new Map();
@@ -86,6 +100,27 @@
                  (0.72 * sin(x) + decay(t, 6) * (0.21 * sin(2 * x) + 0.17 * sin(3 * x)));
         };
         break;
+      case 'bell':
+        length = 1.05;
+        wave = t => {
+          const x = t * 659.255;
+          return Math.min(1, t * 660) * (
+            (0.63 * sin(x) + 0.16 * sin(x * 1.003)) * decay(t, 3.2) +
+            0.26 * sin(x * 2.758) * decay(t, 8) +
+            0.12 * sin(x * 5.41) * decay(t, 19) + 0.12 * noise() * decay(t, 180)
+          );
+        };
+        break;
+      case 'sleigh':
+        length = 0.21;
+        wave = t => {
+          const x = noise(), high = x - prev;
+          prev = x;
+          const rattle = decay(t, 29) + (t > 0.031 ? 0.7 * decay(t - 0.031, 24) : 0);
+          return rattle * (0.29 * high + 0.19 * sin(3937 * t) + 0.17 * sin(4511 * t) +
+            0.14 * sin(5361 * t) + 0.18 * sin(6173 * t + 0.23 * sin(133 * t)));
+        };
+        break;
       case 'sweep':
         length = 0.64;
         wave = t => {
@@ -127,12 +162,40 @@
     }
   }
 
+  function winterMelody(bar, i, t, tick, level) {
+    if (i % 2) return;
+    const offbeat = i % 4 === 2;
+    if (offbeat || (level >= 3 && !mix.turbo)) {
+      play('sleigh', t, offbeat ? 0.136 : 0.077, i % 8 ? -2 : 1, 0, i < 8 ? left : right);
+    }
+    const note = carol[bar][i / 2];
+    if (note) {
+      const duration = tick * (carol[bar][i / 2 + 1] ? 1.88 : 3.85);
+      play('bell', t, offbeat ? 0.186 : 0.226, note - 76, duration);
+      if (level >= 3) play('lead', t, 0.095, note - 81, duration * 0.85);
+      if (level >= 4 && !offbeat) play('bell', t + 0.009, 0.09, thirdBelow[note] - 76, duration, left);
+      if (level >= 5 && i === 0) play('bell', t, 0.05, note - 64, tick * 1.7, right);
+    } else if (level === 6 && i >= 10 && bar % 2) {
+      // Answer the sustained melody with a short, rising celesta fill.
+      play('bell', t, 0.087, [3, 5, 8][(i - 10) / 2], tick * 1.8, right);
+    }
+  }
+
   function sequence(n, when, tick) {
+    if (mix.winter) {
+      // Start on a downbeat even when the scene changes mid-song.
+      if (winterStart === null) {
+        winterStart = Math.ceil(n / 4) * 4;
+        if (n < winterStart) play('sleigh', when, 0.12);
+      }
+      n -= winterStart;
+      if (n < 0) return;
+    }
     const bar = Math.floor(n / 16) % 8, i = n % 16;
     const level = mix.club ? 6 : mix.count;
-    const [root, fifth, ...chord] = changes[bar];
+    const [root, fifth, ...chord] = mix.winter ? sleighChanges[bar * 2 + (i >= 8 ? 1 : 0)] : changes[bar];
     const t = when + (i % 2 ? tick * 0.105 : 0);
-    const cut = level === 6 && n % 256 >= 248;
+    const cut = !mix.winter && level === 6 && n % 256 >= 248;
     if (!cut && i % 4 === 0) play('kick', t, 0.57, mix.turbo ? 1 : 0);
     if ((i === 4 || i === 12) && level > 1) play('clap', t + 0.009, 0.27);
     if (i % 4 === 2) play('hat', t, 0.145, -1, tick * (level > 2 ? 0.9 : 0.36));
@@ -152,20 +215,24 @@
     if (i === 6 || (i === 13 && bar % 2 === 0)) bass(fifth, 1.3);
     if (i === 5 && level >= 3) bass(0, 0.56, 0.25);
     if (i === 14 && bar % 2 === 1) bass(12, 0.8);
-    if (i === 15 && level >= 4) bass(changes[(bar + 1) % 8][0] - 1 - root, 0.7, 0.27);
+    if (i === 15 && level >= 4) {
+      const next = (bar + 1) % 8;
+      bass((mix.winter ? sleighChanges[next * 2] : changes[next])[0] - 1 - root, 0.7, 0.27);
+    }
 
     if (i === 2 || i === 10 || (level >= 2 && i === 7) || (level >= 4 && i === 13)) {
       chord.forEach((note, j) => play('keys', t + j * 0.004, i % 2 ? 0.06 : 0.085,
         note - 57, tick * (i === 10 ? 2.3 : 0.85)));
     }
-    if (level >= 3 || (level === 2 && bar % 2 === 0)) {
+    if (mix.winter) winterMelody(bar, i, t, tick, level);
+    else if (level >= 3 || (level === 2 && bar % 2 === 0)) {
       for (const [hit, note, duration] of hook[bar]) {
         if (hit !== i) continue;
         play('lead', t, level === 2 ? 0.105 : 0.15, note - 69, duration * tick * 0.85);
         if (level >= 5 && i % 2 === 0) play('lead', t + 0.012, 0.068, note - 81, duration * tick);
       }
     }
-    if (level === 6 && [3, 6, 11, 14].includes(i)) {
+    if (!mix.winter && level === 6 && [3, 6, 11, 14].includes(i)) {
       play('keys', t, 0.096, chord[Math.floor(i / 4)] - 45, tick * 0.56);
     }
   }
@@ -252,6 +319,7 @@
     if (paused) unlock();
     const next = { ...mix, ...options };
     if (Object.keys(mix).every(k => next[k] === mix[k])) return;
+    if (!next.count || next.winter !== mix.winter) winterStart = null;
     if (next.turbo !== mix.turbo) {
       offset = beat();
       epoch = performance.now();

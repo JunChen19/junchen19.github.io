@@ -13,6 +13,12 @@
   let action='', actionAt=-10, noteId, hintId, touch, previous=0, lastBeep, loop, chargeUntil=0;
   let view, backing, footerTop, disco=0, clock=0, firstPlay=true;
   let pizza=false, platter=0, ballHint=false;
+  const wantsWinter=()=>new URL(location.href).searchParams.get('scene')==='harmony';
+  let winter=false, tree, showAt=null;
+  const invitation=()=>winter?'轻点圣诞树，听铃儿响叮当':'点一下，看谁先绷不住';
+  const canvasLabel=cv.getAttribute('aria-label');
+  $('season').disabled=true;
+  if(wantsWinter())el.classList.add('winter');
   const stars=Array.from({length:64},(_,i)=>[i*607%W, (i*433)%H, 2+i%4, (i*3.2)%TAU]);
   function image(key){
     return new Promise((ok,fail)=>{
@@ -25,27 +31,41 @@
     const cssW=el.clientWidth,cssH=el.clientHeight;
     const dpr=min(window.devicePixelRatio||1,2304/cssW,1610/cssH);
     cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
-    const w=cv.width,h=cv.height,aspect=w/h;
-    const scale=min(w/(aspect<1.17?W:1425),h/881);
-    const sx=aspect<1.17?w/W:min(w/W,scale*1.04), sy=min(h/H,scale);
-    // Keep the entire back row on wide in-car viewports.
-    const realY=h/H>sx?min(sx*1.055,h/H):max(sy,sx/1.055);
-    const top=h-H*realY;
-    view=new DOMMatrix([sx,0,0,realY,(w-sx*W)/2,top*(top<0?.12:.475)]);
+    const w=cv.width,h=cv.height;
+    // Fit the heads and the tabletop at the same scale on both axes. The
+    // available viewport can be wider than the panel when the dock is visible.
+    const s=min(w/W,h/885),top=h-H*s;
+    view=winter?tree.fit(w,h):new DOMMatrix([s,0,0,s,(w-s*W)/2,top*(top<0?.12:.475)]);
     footerTop=(document.querySelector('footer').getBoundingClientRect().top*h/cssH-view.f)/view.d;
     backing=null;
     if(rig) render(now());
   }
   function frameBackdrop(){
-    if(!backing){
+    const club=disco>.5;
+    if(!backing||backing.club!==club){
       const b=document.createElement('canvas'), s=b.getContext('2d');
-      b.width=96;b.height=max(40,Math.round(96*cv.height/cv.width));
-      const k=max(b.width/W,b.height/H)*1.3;
-      s.filter='blur(8px) brightness(0.35)';
-      s.drawImage(art.crew,(b.width-W*k)/2,(b.height-H*k)/2,W*k,H*k);
-      backing=b;
+      b.width=cv.width;b.height=cv.height;
+      const k=1.12*max(b.width/W,b.height/H);
+      s.filter='blur('+Math.ceil(b.height/78)+'px) brightness(0.57)';
+      s.drawImage(club?art.club:art.lounge,(b.width-W*k)/2,(b.height-H*k)/2,W*k,H*k);
+      b.club=club;backing=b;
     }
     c.resetTransform();c.drawImage(backing,0,0,cv.width,cv.height);
+  }
+  function softenEdges(){
+    // Fade the photo into the wider room, clear of the two outer faces.
+    const width=min(145,view.e/view.a);
+    if(width<1)return;
+    c.save();
+    for(const dir of [1,-1]){
+      c.setTransform(view);
+      if(dir<0){c.translate(W,0);c.scale(-1,1)}
+      const g=c.createLinearGradient(-width,0,width,0);
+      const color='#100905';
+      g.addColorStop(0,color+'00');g.addColorStop(.5,color+'ff');g.addColorStop(1,color+'00');
+      c.fillStyle=g;c.fillRect(-width,0,width*2,H);
+    }
+    c.restore();
   }
   function inform(msg,seconds=1.8){
     $('note').textContent=msg;$('note').classList.add('show');
@@ -60,9 +80,9 @@
   function updateTransport(){
     if(!active.size) turbo=false;
     const party=active.size===6;
-    music.set({count:active.size,club:party,turbo,muted});
+    music.set({count:active.size||(showAt!==null?1:0),club:party,turbo,muted,winter});
     $('all').setAttribute('aria-pressed',String(party));
-    $('all').querySelector('span').textContent=party?'回到合照':'全员开跳';
+    $('all').querySelector('span').textContent=party?(winter?'收起舞团':'回到合照'):'全员开跳';
     el.classList.toggle('club',party);
     for(let i=0;i<6;i++) $('p'+i).setAttribute('aria-pressed',String(active.has(i)));
     if(!party) partyAt=null;
@@ -73,7 +93,37 @@
     pizza=false;platter=0;ballHint=false;flair.fill(-10);
     action='';el.classList.remove('busy');$('count').textContent='';
     $('note').classList.remove('show');updateTransport();
-    hint('点一下，看谁先绷不住');
+    hint(invitation());
+  }
+  function lights(start){
+    showAt=start?now():null;
+    $('show').setAttribute('aria-pressed',String(start));
+    updateTransport();
+    if(start)hint('再点圣诞树，停止灯光秀',2600);
+  }
+  async function switchScene(next){
+    if(action||$('season').disabled)return;
+    if(next&&!tree){
+      $('season').disabled=true;
+      try{
+        await image('harmony');
+        tree=window.WinterStage(c,art.harmony);
+      }catch{
+        el.classList.remove('winter');
+        if(!view)resize();
+        inform('圣诞树加载失败，请再点一次');
+        return;
+      }finally{$('season').disabled=false}
+    }
+    release();hover=-1;winter=next;showAt=null;
+    el.classList.toggle('winter',winter);el.classList.remove('clean');
+    pressed('season',winter,'切换到鸿蒙圣诞树','回到合照');
+    $('show').setAttribute('aria-pressed','false');
+    cv.setAttribute('aria-label',winter?'鸿蒙圣诞树，轻点树身播放灯光秀，点全员开跳可召唤舞团。':canvasLabel);
+    const url=new URL(location.href);
+    if(winter)url.searchParams.set('scene','harmony');else url.searchParams.delete('scene');
+    if(location.protocol!=='file:'&&url.href!==location.href)history.replaceState(null,'',url);
+    reset();resize();
   }
   function toggle(i){
     if(!rig||action)return;
@@ -84,8 +134,9 @@
     }
     if(active.has(i)) active.delete(i); else active.add(i);
     updateTransport();music.fx('tap');
-    if(active.size===6) hint('再点一下，让他单独来一段');
-    else if(!active.size) hint('点一下，看谁先绷不住');
+    if(winter)hint(active.size?'点人加戏，长按背景加速':invitation());
+    else if(active.size===6) hint('再点一下，让他单独来一段');
+    else if(!active.size) hint(invitation());
     else if(active.size===5) hint('还差'+names.find((_,n)=>!active.has(n))+'，全员上桌');
     else if(firstPlay){hint('再点一下停舞，点齐六人上桌');firstPlay=false}
     else hint('已上场  '+active.size+' / 6　·　点齐解锁团舞',2200);
@@ -93,9 +144,9 @@
   function all(){
     if(!rig||action)return;
     music.unlock();
-    if(partyAt!==null){reset();music.fx('snap');flash();return}
+    if(partyAt!==null){reset();music.fx('snap');if(!winter)flash();return}
     names.forEach((_,i)=>active.add(i));updateTransport();
-    hint('点人放大招，长按背景换电');
+    hint(winter?'点人加戏，长按背景加速':'点人放大招，长按背景换电');
   }
   function special(i){
     if(action)return;
@@ -257,10 +308,17 @@
   }
   function club(t,b,arrival){
     const pulse=.5+.5*cos(TAU*b);
-    c.drawImage(art.club,0,0,W,H);
+    const wing=max(0,view.e/view.a);
+    if(wing>0){
+      // Extend the booths and stage, preserving the circular mirror ball.
+      c.drawImage(art.club,0,0,538,H,-wing,0,538+wing,H);
+      c.drawImage(art.club,W-538,0,538,H,W-538,0,538+wing,H);
+      c.drawImage(art.club,537,0,W-1074,H,537,0,W-1074,H);
+    }else c.drawImage(art.club,0,0,W,H);
     c.save();c.globalCompositeOperation='screen';
     for(let i=0;i<4;i++){
-      const side=i<2?1:-1,pos=i%2,x=side===1?(pos?460:318):(pos?1120:1297);
+      const side=i<2?1:-1,pos=i%2;
+      const x=(side===1?(pos?460:318):(pos?1120:1297))-side*wing*(pos?.15:.43);
       const color=pos?'#077cff':'#ff17aa';
       const target=x+side*(330+306*sin(b*.72+pos*4));
       const ray=c.createLinearGradient(x,40,target,673);
@@ -270,7 +328,7 @@
     }
     shine(802,174,327,'#fa29c8',.08+pulse*.11);
     for(const [x,y,size,phase] of stars){
-      const py=(y+t*46)%H,px=x+sin(t*1.6+phase)*25;
+      const py=(y+t*46)%H,px=x*(1+2*wing/W)-wing+sin(t*1.6+phase)*25;
       paintSpark(px,py,size*1.6,.46+.45*sin(phase+b*1.5),x%2?'#ffe9a8':'#d7eaff');
     }
     for(let k=0;k<8;k++){
@@ -296,7 +354,7 @@
     const base=min(777,max(688,footerTop-105));
     const step=clamp(arrival), arc=sin(step*PI);
     const shuffle=sin(PI*b*.5);
-    const left=max(0,-view.e/view.a)+32,space=(W-2*left)/6;
+    const left=32-wing,space=(W-2*left)/6;
     const scale=min(1.14,space/223);
     for(let n=0;n<6;n++){
       const i=lineup[n],d=sprites[i],past=b-flair[i];
@@ -329,11 +387,33 @@
       c.shadowColor='#08041f';c.shadowBlur=6;c.fillText(Math.floor(level*97+3)+'%',793,184);c.restore();
     }
   }
+  function winterScene(t,b){
+    if(showAt!==null&&t-showAt>=16)lights(false);
+    tree.draw(t,b,showAt===null?-1:t-showAt,active.size>0);
+    if(!active.size)return;
+    // Three dancers on each side of the tree. Leave the star and lights clear.
+    const gap=min(580,max(0,(tree.width-910)*.62));
+    const space=min(258,(tree.width-36-gap)/6);
+    const base=min(770,footerTop-91),s=min(1.09,space/225);
+    const step=partyAt===null?1:smooth((t-partyAt)/.68);
+    for(let n=0;n<6;n++){
+      const i=lineup[n],d=sprites[i];
+      if(!active.has(i))continue;
+      const burst=clamp(1-(b-flair[i])/3);
+      d.x=841+(n-2.5)*space+(n<3?-1:1)*gap*.5;
+      d.y=base+12*cos(n*PI)-sin(PI*step)*96-(i===1?ascension(t)*125:0);
+      d.s=s*(.38+.62*step)*(1+.09*burst);
+      d.labelY=base+52;
+      d.update(b,1+.4*burst);d.paint(burst);
+      if(step===1)badge(d.x,d.labelY,i,1,b,false);
+    }
+  }
   function render(t){
-    if(!rig)return;
+    if(!rig||!view)return;
     const dt=min(.12,t-previous);previous=t;
     sequence(t);
     const b=music.beat();
+    if(winter){winterScene(t,b);return}
     for(let i=0;i<6;i++){
       const target=active.has(i)?1:duo(i)?.34:0;
       amp[i]+=(target-amp[i])*(1-Math.exp(-dt*13));
@@ -346,18 +426,22 @@
     platter+=((pizza?1:0)-platter)*(1-Math.exp(-dt*11));
     const flight=smooth((age-.36)/.49);
     disco=smooth((age-.58)/.28);
-    if(view.e>0||view.f>0)frameBackdrop();
+    if((view.e>0&&disco<1)||view.f>0)frameBackdrop();
     c.setTransform(view);c.globalAlpha=1;
+    c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
     if(disco<1)portrait(t,b,flight);
+    c.restore();
+    if(disco<1)softenEdges();
     if(disco>0){
       c.save();c.globalAlpha=disco;
+      c.beginPath();c.rect(-view.e/view.a,0,cv.width/view.a,H);c.clip();
       club(t,b,smooth((age-.66)/.57));c.restore();
     }
     if(flight>0&&age<1)shine(798,497,991,'#ffebb0',.69*sin(PI*flight));
   }
   function tick(stamp){
     if(document.hidden)return;
-    if(stamp-clock>=(active.size||action||amp.some(x=>x)?15:65)){
+    if(stamp-clock>=(active.size||action||amp.some(x=>x)?15:winter?30:65)){
       render(stamp/1000);clock=stamp;
     }
     loop=requestAnimationFrame(tick);
@@ -367,6 +451,10 @@
   }
   function hitTest(e){
     const p=localPoint(e);
+    if(winter){
+      for(const d of sprites)if(active.has(d.i)&&abs(p.x-d.x)<113*d.s&&p.y>d.y-391*d.s&&p.y<d.labelY+31)return d.i;
+      return tree.onTree(p)?8:-1;
+    }
     if(disco>.5){
       if(Math.hypot(p.x-793,p.y-172)<159)return 7;
       for(const d of sprites)if(abs(p.x-d.x)<120*d.s&&p.y>d.y-391*d.s&&p.y<d.labelY+31)return d.i;
@@ -399,7 +487,7 @@
     touch=null;
   }
   cv.addEventListener('pointerdown',e=>{
-    if(action||!rig||e.button!==0)return;
+    if(action||!rig||!view||e.button!==0)return;
     e.preventDefault();music.unlock();
     cv.setPointerCapture?.(e.pointerId);release();
     const id=hitTest(e);
@@ -409,7 +497,7 @@
     },680);
   });
   cv.addEventListener('pointermove',e=>{
-    if(!rig||action)return;
+    if(!rig||!view||action)return;
     if(touch&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>26)release();
     if(e.pointerType==='mouse'){
       const id=hitTest(e);cv.style.cursor=id===-1?'default':'pointer';
@@ -420,10 +508,11 @@
     if(!touch||touch.pointer!==e.pointerId)return;
     const {id,long}=touch;release();hover=-1;
     if(long)return;
-    if(id===7)spin();
+    if(id===8)lights(showAt===null);
+    else if(id===7)spin();
     else if(id===6)event('photo');
     else if(id>=0)toggle(id);
-    else {el.classList.remove('clean');hint(active.size?'长按背景，给兄弟们换电':'点一下，看谁先绷不住')}
+    else {el.classList.remove('clean');hint(active.size?'长按背景，给兄弟们换电':invitation())}
   });
   cv.addEventListener('pointercancel',release);
   cv.addEventListener('pointerleave',()=>{hover=-1});
@@ -432,6 +521,8 @@
   $('photo').onclick=()=>event('photo');
   $('bill').onclick=()=>event('bill');
   $('all').onclick=all;
+  $('season').onclick=()=>switchScene(!winter);
+  $('show').onclick=()=>{music.unlock();lights(showAt===null)};
   function pressed(id,flag,off,on){
     const btn=$(id);btn.setAttribute('aria-pressed',String(flag));btn.title=flag?on:off;
     btn.setAttribute('aria-label',btn.title);
@@ -462,23 +553,27 @@
   window.addEventListener('keydown',e=>{
     if(!rig||e.repeat||action||e.metaKey||e.altKey||e.ctrlKey)return;
     if(e.key>='1'&&e.key<='6')toggle(Number(e.key)-1);
-    else if(e.key==='Escape'){el.classList.remove('clean');reset()}
+    else if(e.key==='Escape'){el.classList.remove('clean');if(winter)lights(false);reset()}
     else if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();all()}
   });
   window.addEventListener('resize',resize);
+  window.visualViewport?.addEventListener('resize',resize);
+  window.addEventListener('popstate',()=>{if(wantsWinter()!==winter)switchScene(wantsWinter())});
   document.addEventListener('visibilitychange',()=>{
     cancelAnimationFrame(loop);release();
     if(document.hidden)music.pause();
     else {
-      if(active.size)music.unlock();
+      if(active.size||showAt!==null)music.unlock();
       resize();loop=requestAnimationFrame(tick);
     }
   });
   Promise.all(['crew','lounge','club','back','clean'].map(image)).then(()=>{
     image('pizza').catch(()=>{});
     rig=window.PortraitRig(art);names.forEach((_,i)=>sprites.push(dancer(i)));
-    resize();loop=requestAnimationFrame(tick);
-    hint('点一下，看谁先绷不住',6800);
+    $('season').disabled=false;
+    if(wantsWinter()&&!tree)switchScene(true);
+    else {resize();hint(invitation(),6800)}
+    loop=requestAnimationFrame(tick);
     if('serviceWorker' in navigator&&location.protocol!=='file:'){
       navigator.serviceWorker.register('./sw.js').catch(()=>{});
     }

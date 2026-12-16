@@ -10,11 +10,12 @@
   <title>ProTeam · 哥几个，收敛点。</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/crew.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="music.js"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="music.js?v=4"></script>
   <script defer src="minis.js"></script>
   <script defer src="rig.js"></script>
-  <script defer src="stage.js"></script>
+  <script defer src="winter.js"></script>
+  <script defer src="stage.js?v=4"></script>
 </head>
 <body>
   <main id="stage" aria-label="ProTeam 六人舞池">
@@ -23,6 +24,7 @@
     <div class="shade"></div>
     <header>
       <button id="logo" title="隐藏界面，轻点空白处恢复" aria-label="隐藏界面">
+        <span class="winter-only signature"><img src="assets/huawei.svg" alt="HUAWEI"><span>鸿蒙圣诞夜</span></span>
         <svg viewBox="0 0 221 76" fill="currentColor" aria-hidden="true">
           <g transform="translate(21 26) skewX(-17)" fill-rule="evenodd">
             <path d="M0 31V0H21Q29 0 29 8V13Q29 20 21 20H10V31ZM10 7V13H17Q19 13 19 10Q19 7 17 7Z"/>
@@ -38,6 +40,11 @@
         </svg>
       </button>
       <div class="tools">
+        <button id="season" class="round pill" aria-pressed="false" aria-label="切换到鸿蒙圣诞树">
+          <svg class="on" viewBox="0 0 24 24"><path d="M12 3 6 10h3l-5.5 8h17L15 10h3zM12 18v3"/><path d="m18 4 2-2m-2 0 2 2M4 13h.1"/></svg>
+          <svg class="off" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h12a6 6 0 0 1 6 6v1"/></svg>
+          <span class="on">圣诞树</span><span class="off">回到合照</span>
+        </button>
         <button id="sound" class="round" aria-label="静音" title="静音" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.25 9.25 0 0 1 0 13"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
         </button>
@@ -59,6 +66,10 @@
         <span>点一下，看谁先绷不住</span>
       </div>
       <div class="tools">
+        <button id="show" class="round pill winter-only" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><g class="on"><path d="M10 5c.6 6 2 7.4 8 8-6 .6-7.4 2-8 8-.6-6-2-7.4-8-8 6-.6 7.4-2 8-8Z"/><path d="M18 2v6m-3-3h6"/></g><path class="off" d="M7 5v14m10-14v14" stroke-width="4"/></svg>
+          <span class="on">灯光秀</span><span class="off">停止演出</span>
+        </button>
         <button id="bill" class="round" aria-label="谁买单" title="谁买单">
           <svg viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2Z"/><path d="m9.5 8.5 2.5 3 2.5-3M9 12h6M9 14.5h6M12 12v4"/></svg>
         </button>

@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  --space:clamp(16px,2.7vw,56px);
-  --control:clamp(47px,4.16vw,86px);
+  --space:clamp(16px,min(2.7vw,5.2vh),56px);
+  --control:clamp(47px,min(4.16vw,7.5vh),86px);
   --ivory:#fff6e5;
   --amber:#ffdb97;
 }
@@ -19,9 +19,9 @@ button svg,#hint svg {width:48%;fill:none;stroke:currentColor;stroke-linecap:rou
 header,footer {position:absolute;left:max(var(--space),env(safe-area-inset-left));right:max(var(--space),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none;transition:opacity .35s}
 header {top:max(2.9vh,env(safe-area-inset-top))}
 footer {bottom:max(4vh,env(safe-area-inset-bottom))}
-#logo {width:clamp(119px,12.9vw,258px);min-height:44px}
+#logo {width:clamp(119px,min(12.9vw,23vh),258px);min-height:44px}
 #logo svg {width:100%;stroke:none;fill:currentColor;filter:drop-shadow(0 1px 5px #16090380)}
-.tools {display:flex;gap:clamp(11px,1vw,22px)}
+.tools {display:flex;gap:clamp(10px,min(1vw,1.8vh),22px)}
 .round,.main {border-radius:999px;height:var(--control)}
 .round {width:var(--control);background:rgba(22,16,14,.62);border:1px solid #fff9ec55;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 2px 10px #0001}
 .off,[aria-pressed=true] .on {display:none}
@@ -41,6 +41,23 @@ footer {bottom:max(4vh,env(safe-area-inset-bottom))}
 .note {position:absolute;bottom:15%;left:50%;transform:translate(-50%,10px);background:#100a0adb;color:#fff4dd;font-size:clamp(15px,1.43vw,34px);border:1px solid #fff0c72c;font-weight:550;letter-spacing:.06em;padding:.6em 1.2em;line-height:1.5;text-align:center;border-radius:1.8em;white-space:nowrap;opacity:0;transition:.24s;pointer-events:none}
 .note.show {transform:translate(-50%,0);opacity:1}
 .sr {position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pill {width:auto;display:flex;align-items:center;gap:.45em;padding:0 1.05em;letter-spacing:.06em;font-weight:550}
+.pill svg {width:1.28em}
+.pill,.main {font-size:clamp(15px,min(1.35vw,2.45vh),30px)}
+#season .on:first-child {color:var(--amber)}
+#hint {font-size:clamp(14px,min(1.27vw,2.25vh),27px)}
+.winter {color:#fff}
+.winter #scene {background:#061533 center / cover no-repeat url(assets/harmony.webp)}
+.winter .shade {background:linear-gradient(#00082045,transparent 17%,transparent 80%,#01081c91)}
+.winter #logo {width:auto}
+.signature {display:flex;align-items:center;gap:1em;font-size:clamp(15px,min(1.45vw,2.55vh),30px);letter-spacing:.16em;font-weight:500;white-space:nowrap;filter:drop-shadow(0 1px 5px #000b)}
+.signature img {width:clamp(102px,min(12vw,21vh),252px)}
+.signature span {border-left:1px solid #fff9;padding-left:1em}
+.winter .main {background:linear-gradient(112deg,#fff1ce,#ffd09a);color:#441305}
+.winter .round {background:#06173094;border-color:#e5f4ff58}
+.winter #show[aria-pressed=true] {background:#882630d9}
+#show svg {color:var(--amber)}
+#stage:not(.winter) .winter-only,.winter #logo>svg,.winter #photo,.winter #bill {display:none}
 @keyframes tap {0%,50%,100% {transform:none}20% {transform:translateY(-3px) rotate(-8deg)}}
 @media (hover:hover) {button:hover{transform:translateY(-2px);opacity:1!important}.round:hover {background-color:#201914db}}
 @media (max-aspect-ratio: 11/10) {
@@ -51,10 +68,21 @@ footer {bottom:max(4vh,env(safe-area-inset-bottom))}
   .note {bottom:22%}
   .shade {background:linear-gradient(#05030266,transparent 30%,transparent 70%,#05030299)}
 }
-@media (max-height:490px) and (orientation:landscape) {
+@media (max-height:490px) and (orientation:landscape), (max-width:640px) {
   :root {--control:42px}
   #logo {width:102px}
-  .main {font-size:14px}
+  .main,.pill {font-size:14px}
+  .pill {padding:0 .85em}
   #hint {font-size:13px}
 }
-@media (max-width:535px) and (orientation:landscape) {#hint {display:none}}
+@media (max-width:800px), (max-height:420px) {.signature span {display:none}}
+@media (max-width:585px) and (orientation:landscape) {#hint {display:none}}
+@media (max-width:440px) {
+  .tools {gap:7px}
+  #season svg {display:none}
+  .main {padding:0 .91em}
+}
+@media (max-width:340px) {
+  :root {--space:10px}
+  #logo,.signature img {width:90px}
+}
