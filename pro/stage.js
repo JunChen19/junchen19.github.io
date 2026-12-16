@@ -4,7 +4,7 @@
   const el=$('stage'), cv=$('scene'), c=cv.getContext('2d',{alpha:false});
   const W=1586,H=992, {max,min,sin,cos,abs,PI}=Math, TAU=2*PI;
   const music=window.PartyMusic;
-  const names=['吸追','包爽','揩油','意图约','懒春','爱泄'];
+  const names=['吸追','爱泄','懒春','意图约','揩油','包爽'];
   const order=[4,5,0,1,2,3], lineup=[0,4,1,2,5,3];
   const art={}, sprites=[], active=new Set(), amp=names.map(()=>0), flair=names.map(()=>-10);
   const clamp=x=>min(1,max(0,x)), smooth=x=>(x=clamp(x),x*x*(3-2*x));
@@ -16,7 +16,8 @@
   const wantsWinter=()=>new URL(location.href).searchParams.get('scene')==='harmony';
   let winter=false, tree, showAt=null;
   const invitation=()=>winter?'轻点圣诞树，听铃儿响叮当':'点一下，看谁先绷不住';
-  const canvasLabel=cv.getAttribute('aria-label');
+  const canvasLabel='点击人物切换舞蹈。前排从左到右为'+names.slice(0,4).join('、')+'。后排为'+names.slice(4).join('、')+'。';
+  cv.setAttribute('aria-label',canvasLabel);
   $('season').disabled=true;
   if(wantsWinter())el.classList.add('winter');
   const stars=Array.from({length:64},(_,i)=>[i*607%W, (i*433)%H, 2+i%4, (i*3.2)%TAU]);
@@ -154,7 +155,7 @@
     if(i===1){
       ascended=now();active.add(1);updateTransport();music.fx('charge');
       if(partyAt!==null) flair[1]=music.beat();
-      inform('包爽已离开地球',1.8);
+      inform(names[i]+'已离开地球',1.8);
     }else{
       if(active.size<6)all();
       turbo=!turbo;chargeUntil=now()+1.8;updateTransport();music.fx('charge');
