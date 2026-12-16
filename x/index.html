@@ -478,7 +478,7 @@ html.page-expanded,html.page-expanded body{overflow:hidden;overscroll-behavior:n
         <!-- Flame footage adapted from Pixabay and Egor Avsyukov under the Pexels License.
              https://www.pexels.com/video/campfire-at-night-855587/
              https://www.pexels.com/video/close-up-footage-of-burning-fire-woods-5952389/ -->
-        <div class="night-layer lake"></div><div class="night-layer chalet"><div class="night-fire"></div></div><div class="night-layer aurora"></div>
+        <div class="night-layer lake"></div><div class="night-layer chalet"><div class="night-fire" data-layers="assets/woodfire.webp assets/hearth.webp"></div></div><div class="night-layer aurora"></div>
         <canvas aria-hidden="true"></canvas>
         <button class="night-hidden-gift" aria-label="拆开树下的礼物" data-open="gift"></button>
         <button class="night-rotate" aria-label="拖动或按左右键旋转星光树" hidden></button>
@@ -1879,9 +1879,31 @@ function makeVisitors(c){
     }
     render();
   }
+  // The angled chalet already has firelight. Keep it until both remote
+  // layers are available so a slow connection never leaves a black opening.
+  const fire=q('.night-fire');
+  function prepareFire(){
+    if(!fire.dataset.layers)return;
+    const urls=fire.dataset.layers.split(' ');
+    delete fire.dataset.layers;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      return;
+    }
+    // Keep the CSS images in layout so they share the in-flight requests.
+    fire.style.opacity='0';
+    Promise.all(urls.map(url=>new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=reject;
+      img.src=url;
+    }))).then(()=>{fire.style.opacity=''}).catch(()=>{
+      // Retain the painted fire on failure and retry on the next visit.
+      fire.dataset.layers=urls.join(' ');
+    });
+  }
   function render(){
     if(screen.dataset.theme!==String(mode.scene))zoom.reset();
-    if(mode.scene===1)q('.night-layer.chalet').classList.add('loaded');
+    if(mode.scene===1)prepareFire();
     screen.dataset.theme=mode.scene;
     root.style.setProperty('--brightness',mode.light/100);
     rotate.hidden=mode.scene!==2;
