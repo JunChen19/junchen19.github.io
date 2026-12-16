@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#100b08">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ProTeam · 哥几个，收敛点。</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/crew.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="music.js"></script>
+  <script defer src="minis.js"></script>
+  <script defer src="rig.js"></script>
+  <script defer src="stage.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="ProTeam 六人舞池">
+    <canvas id="scene" aria-label="点击人物切换舞蹈。前排从左到右为吸追、包爽、揩油、意图约。后排为懒春、爱泄。"></canvas>
+    <div id="performers" class="sr"></div>
+    <div class="shade"></div>
+    <header>
+      <button id="logo" title="隐藏界面，轻点空白处恢复" aria-label="隐藏界面">
+        <svg viewBox="0 0 221 76" fill="currentColor" aria-hidden="true">
+          <g transform="translate(21 26) skewX(-17)" fill-rule="evenodd">
+            <path d="M0 31V0H21Q29 0 29 8V13Q29 20 21 20H10V31ZM10 7V13H17Q19 13 19 10Q19 7 17 7Z"/>
+            <path d="M31 31V8H40V12Q43 7 51 8V16H47Q41 16 41 22V31Z"/>
+            <path d="M52 17Q52 7 66 7Q79 7 79 17V22Q79 32 66 32Q52 32 52 22ZM62 17V22Q62 26 66 26Q69 26 69 22V17Q69 13 66 13Q62 13 62 17Z"/>
+            <path d="M76 0H107V8H97V31H86V8H76Z"/>
+            <path d="M101 18Q101 7 115 7Q128 7 128 18V22H111Q111 26 115 26Q118 26 118 24H128Q127 32 115 32Q101 32 101 22ZM111 17H118Q118 13 115 13Q111 13 111 17Z"/>
+            <path d="M130 15Q130 7 144 7Q156 7 156 15V31H147L146 28Q144 32 138 32Q129 32 129 25Q129 16 146 16Q146 13 143 13Q140 13 140 15ZM146 21Q139 21 139 24Q139 26 142 26Q146 26 146 21Z"/>
+            <path d="M159 31V8H168V11Q175 4 182 11Q185 7 191 7Q199 7 199 15V31H190V17Q190 12 184 16V31H174V17Q174 12 169 16V31Z"/>
+          </g>
+          <path d="M69 62C-14 85-14 59 59 27C99 10 151 0 179 8C156 5 114 11 76 25H58C-11 55-7 77 69 62" fill="#ffcc78"/>
+          <path d="M181 0C181 9 184 13 193 14C183 16 180 19 178 29C177 19 175 16 165 15C176 13 178 11 181 0Z" fill="#ffcc78"/>
+        </svg>
+      </button>
+      <div class="tools">
+        <button id="sound" class="round" aria-label="静音" title="静音" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.25 9.25 0 0 1 0 13"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <button id="full" class="round" aria-label="全屏" title="全屏" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="off" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="note" role="status" aria-live="polite" id="note"></div>
+    <div id="count"></div>
+    <div id="flash"></div>
+    <footer>
+      <button class="main" id="all">
+        <svg viewBox="0 0 28 28"><g class="on"><path d="M3 12v4M8 7v14M13 3v22M18 9v10M23 6v16"/></g><path class="off" d="M4 12a10 10 0 1 1 2 9M4 4v8h8"/></svg>
+        <span>全员开跳</span>
+      </button>
+      <div id="hint">
+        <svg viewBox="0 0 24 24"><path d="M4 10A7 7 0 1 1 17.5 7M9 15V7.5a1.65 1.65 0 1 1 3.3 0V12l5 .6c2.3.4 3.5 1.6 3.1 3.9L19.6 22H9.9l-5.2-6.2C3.2 14 5.4 12 7 13.3Z"/></svg>
+        <span>点一下，看谁先绷不住</span>
+      </div>
+      <div class="tools">
+        <button id="bill" class="round" aria-label="谁买单" title="谁买单">
+          <svg viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2Z"/><path d="m9.5 8.5 2.5 3 2.5-3M9 12h6M9 14.5h6M12 12v4"/></svg>
+        </button>
+        <button id="photo" class="round" aria-label="拍照定格" title="拍照定格">
+          <svg viewBox="0 0 24 24"><path d="M4.5 7H7l1.8-3h6.4L17 7h2.5A2.5 2.5 0 0 1 22 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-8A2.5 2.5 0 0 1 4.5 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
